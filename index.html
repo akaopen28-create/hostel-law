@@ -16,10 +16,10 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#141112);--paper:light-dark(#f4f2ef,#1d1819);--ink:light-dark(#1b1617,#efe9e7);--mute:light-dark(#6b6264,#a99fa1);--line:light-dark(#e2dcda,#352d2f);--cloth:light-dark(#6e1b25,#4a1219);--acc:light-dark(#9e2a38,#e07a86);--mark:light-dark(#ffe08a,#6b5310);--gold:#e9c46a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word;-webkit-text-size-adjust:100%}
 h1,h2,h3{font-family:"IBM Plex Sans KR","Noto Sans KR",sans-serif;text-wrap:balance;margin:0}
 .wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
-.scroll{overflow-x:auto}
+.scroll{overflow-x:auto}html{scroll-padding-top:64px}
 button{font:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -38,11 +38,16 @@ button{font:inherit;cursor:pointer}
 .sbox input{flex:1;border:0;outline:0;font:500 clamp(17px,2.2vw,21px)/1.3 "Noto Sans KR",sans-serif;padding:12px 14px;color:#1b1617;background:transparent}
 .sbox button{border:0;border-radius:10px;background:#1b1617;color:#fff;padding:0 22px;min-height:48px;font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;padding:0;list-style:none}
+.chips li{flex:none}
 .chips button{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:8px 14px;min-height:40px;font-size:15px}
 .chips button[aria-pressed=true]{background:#fff;color:var(--cloth);border-color:#fff;font-weight:700}
-.tabs{display:flex;gap:4px;margin-top:26px}
-.tabs button{border:0;background:rgba(255,255,255,.12);color:#fbe9eb;padding:10px 16px;border-radius:10px 10px 0 0;min-height:44px;font-size:15px;white-space:nowrap}
+.tabs{display:flex;gap:4px;margin-top:26px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs button{border:0;background:rgba(255,255,255,.12);color:#fbe9eb;padding:10px 16px;border-radius:10px 10px 0 0;min-height:44px;font-size:15px;white-space:nowrap;flex:none}
 .tabs button[aria-pressed=true]{background:var(--bg);color:var(--ink);font-weight:700}
+@media(max-width:600px){.cover{padding-top:22px}.cover h1{font-size:30px}.cover h1 span{font-size:15px;margin-top:8px}.kick{font-size:13px}
+.sbox{margin-top:18px;padding:6px}.sbox input{font-size:17px;padding:10px}.sbox button{padding:0 16px}
+.chips{flex-wrap:nowrap;overflow-x:auto;margin:14px calc(-1*max(4vw,16px)) 0;padding:0 max(4vw,16px) 2px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips button{font-size:14px;padding:6px 13px;min-height:36px}.tabs{margin:16px calc(-1*max(4vw,16px)) 0;padding:0 max(4vw,16px)}.tabs button{font-size:14px;padding:9px 13px}}
 </style>
 <header class="cover">
   <div class="wrap">
@@ -81,24 +86,34 @@ button{font:inherit;cursor:pointer}
   <div class="quick" id="quick"></div>
 
 <style>
-.law{border-top:1px solid var(--line);padding:18px 0}
-.law header{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
-.law .ln{font-size:14px;color:var(--acc);font-weight:700}
-.law h3{font-size:18px;line-height:1.35}
-.law .meta{font-size:13px;color:var(--mute);margin-left:auto;white-space:nowrap}
-.law pre{white-space:pre-wrap;font:15.5px/1.75 "Noto Sans KR",sans-serif;margin:10px 0 0;max-width:78ch}
-.law.closed pre{max-height:9.2em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 60%,transparent)}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
-.tag{font-size:13px;background:var(--paper);color:var(--mute);border-radius:6px;padding:2px 8px}
-.lnk{font-size:14px;color:var(--acc);text-decoration:none;border-bottom:1px solid currentColor;margin-left:auto}
-.more{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:6px 12px;min-height:36px;font-size:14px}
-.ex{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 5px}
+.jump{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
+.jump a{flex:none;font-size:14px;text-decoration:none;color:var(--ink);background:var(--paper);border-radius:999px;padding:6px 14px}
+.jump b{color:var(--acc)}
+.law{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:12px;background:var(--bg)}
+.law .ln{display:inline-block;font-size:13px;color:var(--acc);font-weight:700;background:color-mix(in srgb,var(--acc) 10%,transparent);border-radius:6px;padding:2px 8px}
+.law h3{font-size:18px;line-height:1.4;margin:8px 0 0}
+.sum{margin:10px 0 0;font-size:16px;line-height:1.65;padding:10px 12px;border-left:3px solid var(--acc);background:var(--paper);border-radius:0 8px 8px 0}
+.body{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);font-size:15.5px;line-height:1.85;max-width:72ch}
+.body p{margin:0 0 8px;padding-left:1.6em;text-indent:-1.6em}
+.body .l1{margin-left:.8em}.body .l2{margin-left:1.8em}.body .l3{margin-left:2.8em}
+.body .nt{text-indent:0;padding:8px 12px;background:var(--paper);border-radius:8px;font-size:14.5px;color:var(--mute)}
+.meta{display:block;font-size:13px;color:var(--mute);margin-top:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;margin-top:12px;align-items:center}
+.lnk{font-size:14px;color:var(--acc);text-decoration:none;border-bottom:1px solid currentColor;margin-left:auto;white-space:nowrap}
+.more{border:1px solid var(--acc);background:transparent;color:var(--acc);border-radius:999px;padding:6px 16px;min-height:40px;font-size:14px;font-weight:700}
+.ex{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:2px}
+.hit{font-size:13px;color:var(--mute)}
 mark{background:var(--mark);color:inherit;border-radius:2px;padding:0 1px}
-.ip{background:var(--paper);border-radius:12px;padding:18px 20px;margin-top:12px}
+.ip{background:var(--paper);border-radius:14px;padding:16px 18px;margin-top:12px}
 .ip .no{font-size:13px;color:var(--mute)}
-.ip h3{font-size:17px;line-height:1.4;margin:4px 0 10px}
-.ip dl{margin:0}.ip dt{font-weight:700;font-size:14px;color:var(--acc);margin-top:8px}.ip dd{margin:2px 0 0}
+.ip h3{font-size:16.5px;line-height:1.5;margin:6px 0 10px;font-weight:700}
+.ans{background:var(--bg);border-radius:10px;padding:12px 14px;font-size:16px;line-height:1.7}
+.ans b{display:inline-block;font-size:12.5px;color:#fff;background:var(--acc);border-radius:5px;padding:1px 7px;margin-right:6px;vertical-align:2px}
+.ip details{margin-top:10px}.ip summary{cursor:pointer;font-size:14px;color:var(--acc);font-weight:700;min-height:36px;display:flex;align-items:center}
+.ip details p{margin:6px 0 0;font-size:15px;line-height:1.8}
+@media(max-width:600px){.law,.ip{padding:14px 14px;border-radius:12px}.law h3{font-size:17px}.body{font-size:15px}.lnk{margin-left:0}}
 </style>
+  <nav class="jump scroll" aria-label="바로가기"><a href="#quick">요약</a><a href="#s-int">유권해석 <b id="ji"></b></a><a href="#s-art">조문 <b id="ja"></b></a></nav>
   <section class="sec" id="s-int"><h2>유권해석 <small id="ci"></small></h2><div id="ints"></div></section>
   <section class="sec" id="s-art"><h2>관련 조문 <small id="ca"></small></h2><div id="arts"></div></section>
 
@@ -131,6 +146,8 @@ const LAW={
 '하수도법':{c:'주차·환경·교육',e:'시행 2025. 10. 1. · 법률 제21065호',p:'하수도법'}
 };
 
+const SUM={"관광사업의 종류 — 호스텔업": "호스텔업은 관광숙박업 중 “호텔업”의 한 종류예요. 샤워장·취사장 같은 편의시설과 문화·정보 교류시설을 함께 갖춰야 해요.", "관광사업의 등록기준 — 2. 호텔업 마. 호스텔업": "① 개별 관광객용 객실 ② 화장실·샤워장·취사장(공동 사용 가능) ③ 문화·정보 교류시설 ④ 건물 소유권 또는 사용권(임대 가능) — 이 4가지면 등록기준 충족.", "등록": "호스텔은 시·군·구청에 관광숙박업 등록을 해야 하고, 중요 사항이 바뀌면 변경등록을 해요.", "사업계획의 승인": "등록 전에 먼저 “사업계획 승인”을 받아야 해요. 순서: 사업계획 승인 → 공사·용도변경 → 등록.", "사업계획 승인 시의 인ㆍ허가 의제 등": "사업계획 변경승인을 받으면 건축법상 용도변경 허가·신고를 받은 것으로 봐요(따로 안 받아도 됨).", "사업계획 승인기준": "일반주거지역 호스텔: 대지가 폭 8m 도로에 4m 이상 접해야 함(고시 지역 20실 이하는 4m 도로). 창 있는 벽 기준 높이 제한·소음 기준도 적용. 조경 15%는 호스텔 제외.", "등록절차": "등록신청서를 구청(시·군청)에 내고, 필요하면 등록심의위원회 심의를 거쳐 결정돼요.", "관광사업의 등록신청 — 첨부서류": "사업계획서, 임대차계약서 등 사용권 서류, 평면도·배치도, 시설별 일람표 등을 붙여 내요.", "등록 시의 신고ㆍ허가 의제 등": "심의를 거쳐 등록되면 숙박업 신고 등은 따로 하지 않아도 한 것으로 봐요.", "호텔업의 등급결정": "호스텔업은 성급(등급결정) 의무 신청 대상이 아니에요.", "용도별 건축물의 종류 — 15. 숙박시설": "건축법에서 호스텔은 “숙박시설” 중 관광숙박시설로 분류돼요.", "용도변경": "상위 시설군으로 바꾸면 허가, 하위면 신고, 같은 군이면 건축물대장 기재변경. 바꾸는 면적이 100㎡ 이상이면 사용승인도 받아요.", "용도변경 — 시설군별 용도": "숙박시설은 5번 영업시설군. 근린생활시설(7번)·업무시설(8번)에서 바꾸면 “허가” 대상이에요.", "직통계단의 설치": "숙박시설로 쓰는 3층 이상 층의 거실이 200㎡ 이상이면 직통계단 2개. 계단까지 걷는 거리는 30m 이하(내화구조면 50m).", "직통계단의 설치기준": "계단 2개는 평면 대각선 길이의 1/2 이상(스프링클러가 있으면 1/3) 떨어뜨려야 해요.", "피난계단의 설치": "5층 이상 또는 지하 2층 이하 층의 계단은 피난계단(또는 특별피난계단)으로 만들어야 해요.", "피난계단 및 특별피난계단의 구조": "계단실은 내화벽으로 막고, 마감은 불연재료, 문은 60분+·60분 방화문, 출입구 폭 0.9m 이상.", "건축물의 피난시설 및 용도제한 등": "복도·계단·방화구획·채광·환기 같은 세부 기준을 정하는 근거 조문이에요.", "건축물 바깥쪽으로의 출구 설치": "승강기를 설치해야 하는 건물 등은 바깥 출구 기준을 지켜야 해요.", "건축물의 바깥쪽으로의 출구의 설치기준": "계단에서 바깥 출구까지 걷는 거리에 제한이 있고, 출입문 유리는 안전유리를 써야 해요.", "방화구획 등의 설치": "주요구조부가 내화구조이고 연면적 1천㎡가 넘으면 방화구획을 해야 해요.", "방화구획의 설치기준": "층마다 구획하고, 10층 이하는 한 층 1천㎡(스프링클러 있으면 3천㎡)마다. 방화문은 늘 닫혀 있거나 불나면 자동으로 닫혀야 해요.", "방화문의 구분": "60분+ 방화문(연기·불꽃 60분+열 30분) > 60분 방화문 > 30분 방화문.", "방화문의 구조": "방화문은 한국건설기술연구원 품질시험을 통과한 인정 제품이어야 해요.", "건축물의 마감재료 등": "내부 마감재, 외벽 마감재, 외벽 창호(방화창)의 근거 조문이에요.", "건축물의 마감재료 등 — 적용 대상": "숙박시설은 내부 마감재 기준 대상. 3층 이상 또는 높이 9m 이상 건물은 외벽 마감재·방화창 기준 대상이에요.", "건축물의 마감재료 등 — 방화유리창호": "옆 대지 경계선에서 1.5m 안쪽 창은 방화유리창호(비차열 20분)로. 스프링클러 헤드가 창에서 60cm 안이면 예외. 숙박시설 거실은 불연·준불연 마감.", "방화지구 안의 건축물": "방화지구 안 건물은 기둥·보 등 주요구조부와 지붕·외벽을 내화구조로 해야 해요.", "방화지구안의 지붕ㆍ방화문 및 외벽등": "방화지구에서 옆 건물로 불이 번질 수 있는 창에는 60분 방화문·드렌처 등을 달아야 해요.", "건축물의 내화구조와 방화벽": "일정 용도·규모 건물은 주요구조부를 내화구조로 하거나 방화벽으로 나눠야 해요.", "지하층": "지하층 구조 기준과 지하에 거실(객실)을 두는 제한의 근거예요.", "부설주차장 설치기준 — 숙박시설": "숙박시설은 시설면적 200㎡당 주차 1대. 시·군 조례로 늘거나 줄 수 있어요.", "부설주차장의 설치기준 — 용도변경": "용도변경 때는 (바뀐 용도 대수 − 원래 용도 대수)만큼 추가. 사용승인 5년 지난 연면적 1천㎡ 미만 건물은 추가 없이 가능.", "교육환경보호구역의 설정 등": "학교 경계 200m 안은 보호구역, 그중 학교 출입문 50m 안은 절대보호구역이에요.", "교육환경보호구역에서의 금지행위 등": "보호구역 안에서는 숙박업·관광숙박업(호스텔 포함) 금지. 50~200m 상대보호구역은 교육지원청 심의를 통과하면 가능.", "보호구역에서의 금지행위 등 — 예외 숙박업": "예외는 관광호텔(대학 근처·100실 이상 등)·한국전통호텔·가족호텔뿐. 호스텔은 예외가 아니에요.", "개인하수처리시설의 설치": "오수가 나오는 건물은 정화조 등 개인하수처리시설 설치. 공공하수처리시설로 바로 연결되면 예외예요."};
+const FIRE={"1. 가. 소화기구": "연면적 33㎡ 이상이면 소화기를 둬야 해요.", "1. 다. 옥내소화전설비": "숙박시설은 연면적 1천5백㎡ 이상 등일 때 옥내소화전.", "1. 라. 스프링클러설비": "숙박시설 바닥면적 합계 600㎡ 이상이거나 6층 이상 건물이면 모든 층에 스프링클러.", "1. 마. 간이스프링클러설비": "숙박시설 바닥면적 합계 300㎡ 이상 600㎡ 미만이면 간이스프링클러.", "2. 나. 비상경보설비": "연면적 400㎡ 이상이면 비상경보설비.", "2. 다. 자동화재탐지설비": "숙박시설은 면적과 상관없이 모든 층에 자동화재탐지설비.", "2. 라. 시각경보기": "숙박시설은 시각경보기(깜빡이는 경보등) 설치 대상.", "2. 차. 가스누설경보기": "가스를 쓰는 숙박시설은 가스누설경보기.", "3. 가. 피난기구": "3층~10층에는 완강기 같은 피난기구를 둬야 해요.", "3. 다. 유도등": "피난구유도등·통로유도등은 사실상 모든 건물에 설치.", "3. 라·마. 비상조명등·휴대용비상조명등": "숙박시설은 휴대용비상조명등이 꼭 필요해요(보통 객실마다).", "5. 가. 제연설비": "지하·무창층의 숙박시설이 1천㎡ 이상이면 제연설비."};
 const A=[
 // ── 관광
 {l:'관광진흥법 시행령',n:'제2조',t:'관광사업의 종류 — 호스텔업',ex:1,k:'호스텔 정의 호텔업 종류 관광숙박업 샤워장 취사장 문화 정보 교류시설',x:`① 「관광진흥법」 제3조제2항에 따라 관광사업의 종류를 다음 각 호와 같이 세분한다.
@@ -316,7 +333,7 @@ const A=[
 ['3. 다. 유도등','유도등 피난구유도등 통로유도등 유도표지','1) 피난구유도등, 통로유도등 및 유도표지는 특정소방대상물에 설치한다. 다만, 다음의 어느 하나에 해당하는 경우는 제외한다.\n가) 동물 및 식물 관련 시설 중 축사로서 가축을 직접 가두어 사육하는 부분\n나) 터널'],
 ['3. 라·마. 비상조명등·휴대용비상조명등','비상조명등 휴대용비상조명등 조명 숙박시설 객실','라. 비상조명등을 설치해야 하는 특정소방대상물(…)은 다음의 어느 하나에 해당하는 것으로 한다.\n1) 지하층을 포함하는 층수가 5층 이상인 건축물로서 연면적 3천㎡ 이상인 경우에는 모든 층\n2) 1)에 해당하지 않는 특정소방대상물로서 그 지하층 또는 무창층의 바닥면적이 450㎡ 이상인 경우에는 해당 층\n마. 휴대용비상조명등을 설치해야 하는 특정소방대상물은 다음의 어느 하나에 해당하는 것으로 한다.\n1) 숙박시설'],
 ['5. 가. 제연설비','제연설비 지하층 무창층 1천제곱미터','3) 지하층이나 무창층에 설치된 근린생활시설, 판매시설, 운수시설, 숙박시설, 위락시설, 의료시설, 노유자 시설 또는 창고시설(물류터미널로 한정한다)로서 해당 용도로 사용되는 바닥면적의 합계가 1천㎡ 이상인 경우 해당 부분']
-].map(r=>({l:'소방시설 설치 및 관리에 관한 법률 시행령',n:'별표 4',t:'설치해야 하는 소방시설 — '+r[0],u:'소방시설설치및관리에관한법률시행령',ex:1,k:'소방 '+r[1],x:r[2]})),
+].map(r=>({l:'소방시설 설치 및 관리에 관한 법률 시행령',n:'별표 4',t:'설치해야 하는 소방시설 — '+r[0],s:FIRE[r[0]],u:'소방시설설치및관리에관한법률시행령',ex:1,k:'소방 '+r[1],x:r[2]})),
 // ── 주차·환경·교육
 {l:'주차장법 시행령',n:'별표 1',t:'부설주차장 설치기준 — 숙박시설',u:'주차장법시행령',ex:1,k:'주차 주차장 부설주차장 200제곱미터 1대 숙박시설 조례',x:`3. 제1종 근린생활시설[「건축법 시행령」 별표 1 제3호바목 및 사목(공중화장실, 대피소, 지역아동센터는 제외한다)은 제외한다], 제2종 근린생활시설, 숙박시설
 ○ 시설면적 200㎡당 1대(시설면적/200㎡)
@@ -415,6 +432,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const terms=q=>{const ws=q.trim().split(/[\s,]+/).filter(Boolean);const set=new Set();ws.forEach(w=>{set.add(w);(SYN[w]||[]).forEach(s=>set.add(s));Object.keys(SYN).forEach(k=>{if(k!==w&&w.length>=2&&k.includes(w))SYN[k].forEach(s=>set.add(s))})});return [...set].sort((a,b)=>b.length-a.length)};
 const hl=(s,ts)=>{let h=esc(s);if(!ts.length)return h;const re=new RegExp('('+ts.map(t=>esc(t).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','g');return h.replace(re,'<mark>$1</mark>')};
 const score=(hay,ts)=>ts.reduce((n,t)=>n+(hay.split(t).length-1),0);
+const fmt=(x,ts)=>x.split('\n').map(l=>{const c=/^\(※/.test(l)?'nt':/^[가-하]\.\s/.test(l)?'l2':/^\d+\)/.test(l)?'l3':/^\d+(의\d+)?\.\s/.test(l)?'l1':'';return '<p'+(c?' class="'+c+'"':'')+'>'+hl(l,ts)+'</p>'}).join('');
 const url=a=>'https://www.law.go.kr/법령/'+(a.u||LAW[a.l].p)+(a.u?'':'/'+a.n);
 
 function render(){
@@ -433,8 +451,9 @@ function render(){
   $('ca').textContent=arts.length+'건';$('ci').textContent=ints.length+'건';
   const qk=q?QUICK.filter(c=>c.on.some(o=>q.includes(o)||ts.includes(o))):[];
   $('quick').innerHTML=qk.map(c=>'<div class="qc"><h3>'+esc(c.h)+'</h3>'+(c.tb?'<table class="qt"><thead><tr><th>설비</th><th>숙박시설 설치 대상</th></tr></thead><tbody>'+c.tb.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>').join('')+'</tbody></table>':'<ul>'+c.li.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>')+'<p class="src">'+esc(c.src)+'</p></div>').join('');
-  $('ints').innerHTML=ints.length?ints.map(o=>'<article class="ip"><div class="no">'+esc(o.no)+' · '+esc(o.d)+' · 요청 '+esc(o.o)+'</div><h3>'+hl(o.t,ts)+'</h3><dl><dt>질의 요지</dt><dd>'+hl(o.q,ts)+'</dd><dt>회답</dt><dd><b>'+hl(o.a,ts)+'</b></dd>'+(o.r?'<dt>참고</dt><dd>'+hl(o.r,ts)+'</dd>':'')+'</dl><div class="row"><a class="lnk" href="https://www.law.go.kr/LSW/expcInfoP.do?expcSeq='+esc(o.s)+'" target="_blank" rel="noopener">법제처 원문 보기</a></div></article>').join(''):'<p class="empty">이 키워드로 수록한 유권해석이 없습니다.</p>';
-  $('arts').innerHTML=arts.length?arts.map((a,i)=>{const long=a.x.length>420;return '<article class="law'+(long?' closed':'')+'" id="a'+i+'"><header><span class="ln">'+esc(a.l)+' '+esc(a.n)+'</span><h3>'+hl(a.t,ts)+'</h3>'+(a.ex?'<span class="ex">발췌</span>':'')+'<span class="meta">'+esc(LAW[a.l].e)+'</span></header><pre>'+hl(a.x,ts)+'</pre><div class="row">'+(long?'<button class="more" type="button" data-i="'+i+'">전문 펼치기</button>':'')+a.k.split(' ').slice(0,6).map(k=>'<span class="tag">'+esc(k)+'</span>').join('')+'<a class="lnk" href="'+esc(url(a))+'" target="_blank" rel="noopener">국가법령정보센터</a></div></article>'}).join(''):'<p class="empty">일치하는 조문이 없습니다. 다른 키워드(예: 창호, 감지기, 직통계단)로 찾아보세요.</p>';
+  $('ints').innerHTML=ints.length?ints.map(o=>'<article class="ip"><div class="no">'+esc(o.no)+' · '+esc(o.d)+'</div><h3>'+hl(o.t,ts)+'</h3><div class="ans"><b>결론</b>'+hl(o.a,ts)+'</div><details><summary>질문 내용'+(o.r?'·참고':'')+' 보기</summary><p>'+hl(o.q,ts)+'</p>'+(o.r?'<p><b>참고</b> '+hl(o.r,ts)+'</p>':'')+'<p><a class="lnk" href="https://www.law.go.kr/LSW/expcInfoP.do?expcSeq='+esc(o.s)+'" target="_blank" rel="noopener">법제처 원문 보기</a></p></details></article>').join(''):'<p class="empty">이 키워드로 수록한 유권해석이 없습니다.</p>';
+  $('arts').innerHTML=arts.length?arts.map((a,i)=>{const n=ts.length?score(a.x,ts):0;const sm=a.s||SUM[a.t]||'';return '<article class="law"><span class="ln">'+esc(a.l)+' '+esc(a.n)+'</span>'+(a.ex?'<span class="ex">발췌</span>':'')+'<h3>'+hl(a.t,ts)+'</h3>'+(sm?'<p class="sum">'+hl(sm,ts)+'</p>':'')+'<div class="body" hidden>'+fmt(a.x,ts)+'<span class="meta">'+esc(LAW[a.l].e)+'</span></div><div class="row"><button class="more" type="button" aria-expanded="false">원문 보기</button>'+(n?'<span class="hit">원문에 키워드 '+n+'곳</span>':'')+'<a class="lnk" href="'+esc(url(a))+'" target="_blank" rel="noopener">국가법령정보센터 ↗</a></div></article>'}).join(''):'<p class="empty">일치하는 조문이 없습니다. 다른 키워드(예: 창호, 감지기, 직통계단)로 찾아보세요.</p>';
+  $('ji').textContent=ints.length;$('ja').textContent=arts.length;
   try{localStorage.setItem('hlaw-q',q)}catch(e){}
 }
 
@@ -444,7 +463,7 @@ $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;render()});
 $('sf').addEventListener('submit',e=>{e.preventDefault();render();$('headline').scrollIntoView({behavior:'smooth',block:'start'})});
 let tm;$('q').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(render,180)});
-$('arts').addEventListener('click',e=>{const b=e.target.closest('.more');if(!b)return;const art=b.closest('.law');const c=art.classList.toggle('closed');b.textContent=c?'전문 펼치기':'접기'});
+$('arts').addEventListener('click',e=>{const b=e.target.closest('.more');if(!b)return;const bd=b.closest('.law').querySelector('.body');const open=bd.hidden;bd.hidden=!open;b.setAttribute('aria-expanded',String(open));b.textContent=open?'원문 접기':'원문 보기'});
 let start='방화창';try{const s=localStorage.getItem('hlaw-q');if(s!==null)start=s}catch(e){}
 $('q').value=start;render();
 }
