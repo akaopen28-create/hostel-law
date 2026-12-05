@@ -85,6 +85,7 @@ button{font:inherit;cursor:pointer}
 </style>
 <main class="main wrap">
   <div class="status"><h2 id="headline">전체 수록 조문</h2><p id="counts"></p></div>
+  <div id="ext"></div>
   <div class="quick" id="quick"></div>
 
 <style>
@@ -105,6 +106,12 @@ button{font:inherit;cursor:pointer}
 .more{border:1px solid var(--acc);background:transparent;color:var(--acc);border-radius:999px;padding:6px 16px;min-height:40px;font-size:14px;font-weight:700}
 .ex{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:2px}
 .hit{font-size:13px;color:var(--mute)}
+.ext{margin:20px 0 4px;border:2px solid var(--acc);border-radius:14px;padding:16px 18px}
+.ext.small{border-width:1px;border-color:var(--line);margin-top:36px}
+.ext h3{font-size:17px;margin:0 0 4px}.ext p{margin:0 0 12px;font-size:14.5px;color:var(--mute)}
+.ext .btns{display:flex;flex-wrap:wrap;gap:8px}
+.ext a{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:10px;text-decoration:none;font-weight:700;font-size:15px;background:var(--acc);color:#fff}
+.ext a.sub{background:var(--paper);color:var(--ink)}
 .easyb{border:0;background:var(--acc);color:#fff;border-radius:999px;padding:6px 16px;min-height:40px;font-size:14px;font-weight:700}
 .easyb[aria-expanded=true]{background:var(--ink);color:var(--bg)}
 .easy{margin:12px 0 0;border-radius:12px;background:light-dark(#fff8e6,#2a2414);padding:6px 14px}
@@ -126,6 +133,7 @@ mark{background:var(--mark);color:inherit;border-radius:2px;padding:0 1px}
   <nav class="jump scroll" aria-label="바로가기"><a href="#quick">요약</a><a href="#s-int">유권해석 <b id="ji"></b></a><a href="#s-art">조문 <b id="ja"></b></a></nav>
   <section class="sec" id="s-int"><h2>유권해석 <small id="ci"></small></h2><div id="ints"></div></section>
   <section class="sec" id="s-art"><h2>관련 조문 <small id="ca"></small></h2><div id="arts"></div></section>
+  <div id="extEnd"></div>
 
 <style>
 .foot{margin-top:48px;padding:20px 22px;font-size:14px;line-height:1.75;color:var(--mute);background:var(--paper);border-radius:14px}
@@ -475,6 +483,7 @@ const hl=(s,ts)=>{let h=esc(s);if(!ts.length)return h;const re=new RegExp('('+ts
 const score=(hay,ts)=>ts.reduce((n,t)=>n+(hay.split(t).length-1),0);
 const fmt=(x,ts)=>x.split('\n').map(l=>{const c=/^\(※/.test(l)?'nt':/^[가-하]\.\s/.test(l)?'l2':/^\d+\)/.test(l)?'l3':/^\d+(의\d+)?\.\s/.test(l)?'l1':'';return '<p'+(c?' class="'+c+'"':'')+'>'+hl(l,ts)+'</p>'}).join('');
 const easy=(e,ts)=>e?'<dl class="easy" hidden>'+['한마디로','예를 들면','꼭 확인'].map((l,i)=>e[i]?'<div><dt>'+l+'</dt><dd>'+hl(e[i],ts)+'</dd></div>':'').join('')+'</dl>':'';
+const extBox=(q,none,small)=>{const e=encodeURIComponent(q);return '<div class="ext'+(small?' small':'')+'"><h3>'+(none?'“'+esc(q)+'” — 이 법령집에는 아직 없어요':'법제처에서 “'+esc(q)+'” 더 찾아보기')+'</h3><p>'+(none?'국가법령정보센터에서 바로 검색해 보세요. 새 창으로 열립니다.':'수록되지 않은 조문·해석례까지 국가법령정보센터에서 찾아볼 수 있어요.')+'</p><div class="btns"><a class="lg" data-k="해석례" href="https://www.law.go.kr/LSW/expcSc.do?menuId=13&query='+e+'" target="_blank" rel="noopener">법제처 유권해석 검색 ↗</a><a class="lg sub" data-k="통합" href="https://www.law.go.kr/LSW/unSc.do?menuId=391&subMenuId=807&tabMenuId=411&query='+e+'" target="_blank" rel="noopener">법령 통합검색 ↗</a></div>'+(none?'':'')+'</div>'};
 const url=a=>'https://www.law.go.kr/법령/'+(a.u||LAW[a.l].p)+(a.u?'':'/'+a.n);
 
 function render(){
@@ -495,6 +504,9 @@ function render(){
   $('quick').innerHTML=qk.map(c=>'<div class="qc"><h3>'+esc(c.h)+'</h3>'+(c.tb?'<table class="qt"><thead><tr><th>'+esc((c.th||['설비'])[0])+'</th><th>'+esc((c.th||[0,'숙박시설 설치 대상'])[1])+'</th></tr></thead><tbody>'+c.tb.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>').join('')+'</tbody></table>':'<ul>'+c.li.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>')+'<p class="src">'+esc(c.src)+'</p></div>').join('');
   $('ints').innerHTML=ints.length?ints.map(o=>'<article class="ip"><div class="no">'+esc(o.no)+' · '+esc(o.d)+'</div><h3>'+hl(o.t,ts)+'</h3><div class="ans"><b>결론</b>'+hl(o.a,ts)+'</div>'+easy(IE[o.s],ts)+(IE[o.s]?'<div class="row"><button class="easyb" type="button" aria-expanded="false">쉽게 이해하기</button></div>':'')+'<details><summary>질문 내용'+(o.r?'·참고':'')+' 보기</summary><p>'+hl(o.q,ts)+'</p>'+(o.r?'<p><b>참고</b> '+hl(o.r,ts)+'</p>':'')+'<p><a class="lnk" href="https://www.law.go.kr/LSW/expcInfoP.do?expcSeq='+esc(o.s)+'" target="_blank" rel="noopener">법제처 원문 보기</a></p></details></article>').join(''):'<p class="empty">이 키워드로 수록한 유권해석이 없습니다.</p>';
   $('arts').innerHTML=arts.length?arts.map((a,i)=>{const n=ts.length?score(a.x,ts):0;const sm=a.s||SUM[a.t]||'';return '<article class="law"><span class="ln">'+esc(a.l)+' '+esc(a.n)+'</span>'+(a.ex?'<span class="ex">발췌</span>':'')+'<h3>'+hl(a.t,ts)+'</h3>'+(sm?'<p class="sum">'+hl(sm,ts)+'</p>':'')+easy(EASY[a.t],ts)+'<div class="body" hidden>'+fmt(a.x,ts)+'<span class="meta">'+esc(a.e||LAW[a.l].e)+'</span></div><div class="row">'+(EASY[a.t]?'<button class="easyb" type="button" aria-expanded="false">쉽게 이해하기</button>':'')+'<button class="more" type="button" aria-expanded="false">원문 보기</button>'+(n?'<span class="hit">원문에 키워드 '+n+'곳</span>':'')+'<a class="lnk" href="'+esc(url(a))+'" target="_blank" rel="noopener">국가법령정보센터 ↗</a></div></article>'}).join(''):'<p class="empty">일치하는 조문이 없습니다. 다른 키워드(예: 창호, 감지기, 직통계단)로 찾아보세요.</p>';
+  const qq=q.trim();const none=qq&&!arts.length&&!ints.length;
+  $('ext').innerHTML=qq&&(none||arts.length+ints.length<4)?extBox(qq,none):'';
+  $('extEnd').innerHTML=qq&&!(none||arts.length+ints.length<4)?extBox(qq,false,true):'';
   $('ji').textContent=ints.length;$('ja').textContent=arts.length;
   try{localStorage.setItem('hlaw-q',q)}catch(e){}
 }
@@ -507,6 +519,7 @@ $('sf').addEventListener('submit',e=>{e.preventDefault();render();trackQ($('q').
 let tm,tq;$('q').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(render,180);clearTimeout(tq);tq=setTimeout(()=>trackQ($('q').value,'typing'),1500)});
 const togE=e=>{const b=e.target.closest('.easyb');if(!b)return false;const el=b.closest('article').querySelector('.easy');const open=el.hidden;el.hidden=!open;b.setAttribute('aria-expanded',String(open));b.textContent=open?'쉬운 설명 닫기':'쉽게 이해하기';if(open){const art=b.closest('article');T('easy_open',{item_type:art.classList.contains('ip')?'유권해석':'조문',item_name:(art.querySelector('h3').textContent||'').slice(0,90)})}return true};
 $('ints').addEventListener('click',togE);
+document.addEventListener('click',e=>{const a=e.target.closest('a.lg');if(a)T('lawgo_search',{search_term:$('q').value.trim().slice(0,40),target:a.dataset.k})});
 $('ints').addEventListener('toggle',e=>{const d=e.target;if(d.tagName==='DETAILS'&&d.open)T('question_open',{item_name:(d.closest('article').querySelector('h3').textContent||'').slice(0,90)})},true);
 $('arts').addEventListener('click',e=>{if(togE(e))return;const b=e.target.closest('.more');if(!b)return;const bd=b.closest('.law').querySelector('.body');const open=bd.hidden;bd.hidden=!open;if(open)T('original_open',{item_name:(b.closest('.law').querySelector('h3').textContent||'').slice(0,90)});b.setAttribute('aria-expanded',String(open));b.textContent=open?'원문 접기':'원문 보기'});
 let start='방화창';try{const s=localStorage.getItem('hlaw-q');if(s!==null)start=s}catch(e){}
